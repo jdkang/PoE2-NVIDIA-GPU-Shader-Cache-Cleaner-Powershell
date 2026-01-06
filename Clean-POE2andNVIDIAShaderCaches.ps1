@@ -30,9 +30,12 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
 }
 
 $dxCachePath              = "$env:LOCALAPPDATA\NVIDIA\DXCache"
+$dxCachePath2             = "$env:USERPROFILE\AppData\LocalLow\NVIDIA\DXCache"
 $glCachePath              = "$env:LOCALAPPDATA\NVIDIA\GLCache"
+$compCachePath            = "$env:APPDATA\NVIDIA\ComputeCache"
 $steamShaderCachePath     = "C:\Program Files (x86)\Steam\steamapps\shadercache"
 $poe2shaderCachePathDX12  = "$env:APPDATA\Path of Exile 2\ShaderCacheD3D12"
+$poe2shaderCachePathVulkan  = "$env:APPDATA\Path of Exile 2\ShaderCacheVulkan"
 
 if (-not (Test-Path -Path $unlockItPath)) {
     Write-Host "EMCO UnLock IT not found. Please install EMCO UnLock IT and try again."
@@ -47,12 +50,28 @@ if (Test-Path $dxCachePath) {
     Write-Host "The DirectX NVIDIA Shader Cache folder does not exist."
 }
 
+if (Test-Path $dxCachePath2) {
+    Write-Host "Removing DirectX NVIDIA Shader Cache 2..."
+    Remove-Item -Path $dxCachePath2 -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "DirectX NVIDIA Shader Cache 2 removed."
+} else {
+    Write-Host "The DirectX NVIDIA Shader Cache 2 folder does not exist."
+}
+
 if (Test-Path $glCachePath) {
     Write-Host "Removing OpenGL NVIDIA Shader Cache..."
     Remove-Item -Path $glCachePath -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "OpenGL NVIDIA Shader Cache removed."
 } else {
     Write-Host "The OpenGL NVIDIA Shader Cache folder does not exist."
+}
+
+if (Test-Path $compCachePath) {
+    Write-Host "Removing NVIDIA ComputeCache..."
+    Remove-Item -Path $compCachePath -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "NVIDIA ComputeCache removed."
+} else {
+    Write-Host "The NVIDIA ComputeCache folder does not exist."
 }
 
 if (Test-Path $steamShaderCachePath) {
@@ -71,8 +90,19 @@ if (Test-Path $poe2shaderCachePathDX12) {
     Write-Host "The Path of Exile 2 DirectX 12 Shader Cache folder does not exist."
 }
 
+if (Test-Path $poe2shaderCachePathVulkan) {
+    Write-Host "Removing Path of Exile 2 Vulkan Shader Cache..."
+    Remove-Item -Path $poe2shaderCachePathVulkan -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "Path of Exile 2 Vulkan Shader Cache removed."
+} else {
+    Write-Host "The Path of Exile 2 Vulkan Shader Cache folder does not exist."
+}
+
 Write-Host "Trying to unlock remaining files..."
 & "$unlockItPath" /delete "$dxCachePath" /quiet
+& "$unlockItPath" /delete "$dxCachePath2" /quiet
 & "$unlockItPath" /delete "$glCachePath" /quiet
+& "$unlockItPath" /delete "$compCachePath" /quiet
 & "$unlockItPath" /delete "$steamShaderCachePath" /quiet
 & "$unlockItPath" /delete "$poe2shaderCachePathDX12" /quiet
+& "$unlockItPath" /delete "$poe2shaderCachePathVulkan" /quiet
