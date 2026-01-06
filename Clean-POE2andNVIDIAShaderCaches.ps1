@@ -1,23 +1,41 @@
 # Requires elevation
+# NEEDS TOOL: EMCO UnLock It
+#   https://emcosoftware.com/unlock-it/download
+#
+# WHEN TO USE
+#   - After driver updates
+#   - After new (esp big) patches/leagues
+#
+# WHY
+#   - Stale cache can cause some performance issues in PoE2
+
+param(
+    [string]
+    [ValidateScript({
+        if (-not (Test-Path -PathType Leaf -Path $_)) {
+            throw "The specified path does not exist."
+        }
+        (get-item -Path $unlockItPath).Extension -eq '.exe'
+    })]
+    $unlockItPath = "C:\Program Files\EMCO\UnLock IT\v7\UnLockIT.exe"
+)
 
 ####################################################
 # Based on NVIDIA-GPU-Shader-Cache-Cleaner
 ####################################################
-
 if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host "Restarting script as Administrator..."
     Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
     exit
 }
 
-$dxCachePath                = "$env:LOCALAPPDATA\NVIDIA\DXCache"
-$glCachePath                = "$env:LOCALAPPDATA\NVIDIA\GLCache"
-$steamShaderCachePath       = "C:\Program Files (x86)\Steam\steamapps\shadercache"
-$iobitUnlockerPath          = "C:\Program Files (x86)\IObit\IObit Unlocker\IObitUnlocker.exe"
-$poe2shaderCachePathDX12    = "$env:APPDATA\Path of Exile 2\ShaderCacheD3D12"
+$dxCachePath              = "$env:LOCALAPPDATA\NVIDIA\DXCache"
+$glCachePath              = "$env:LOCALAPPDATA\NVIDIA\GLCache"
+$steamShaderCachePath     = "C:\Program Files (x86)\Steam\steamapps\shadercache"
+$poe2shaderCachePathDX12  = "$env:APPDATA\Path of Exile 2\ShaderCacheD3D12"
 
-if (-not (Test-Path -Path $iobitUnlockerPath)) {
-    Write-Host "IObit Unlocker not found. Please install IObit Unlocker and try again."
+if (-not (Test-Path -Path $unlockItPath)) {
+    Write-Host "EMCO UnLock IT not found. Please install EMCO UnLock IT and try again."
     exit
 }
 
@@ -53,10 +71,8 @@ if (Test-Path $poe2shaderCachePathDX12) {
     Write-Host "The Path of Exile 2 DirectX 12 Shader Cache folder does not exist."
 }
 
-
 Write-Host "Trying to unlock remaining files..."
-& "$iobitUnlockerPath" /delete "$dxCachePath" /s
-& "$iobitUnlockerPath" /delete "$glCachePath" /s
-& "$iobitUnlockerPath" /delete "$steamShaderCachePath" /s
-& "$iobitUnlockerPath" /delete "$poe2shaderCachePathDX12" /s
-
+& "$unlockItPath" /delete "$dxCachePath" /quiet
+& "$unlockItPath" /delete "$glCachePath" /quiet
+& "$unlockItPath" /delete "$steamShaderCachePath" /quiet
+& "$unlockItPath" /delete "$poe2shaderCachePathDX12" /quiet
